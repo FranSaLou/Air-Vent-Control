@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="AIR VENT TRACK" />
-  <title>AIR VENT TRACK v1.0.4 · by Fran SaLou</title>
+  <title>AIR VENT TRACK v1.0.5 · by Fran SaLou</title>
   <link rel="icon" type="image/png" href="./favicon.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="manifest" href="./manifest.json" />
@@ -176,7 +176,7 @@
       <div class="brand">
         <img src="./icon-192.png" alt="AIR VENT TRACK Icon" />
         <div>
-          <h1>AIR VENT TRACK <span class="ver-badge">v1.0.4</span></h1>
+          <h1>AIR VENT TRACK <span class="ver-badge">v1.0.5</span></h1>
           <p>Venteo de aire comprimido, velocidad de pig y ETA · by Fran SaLou</p>
         </div>
       </div>
@@ -493,10 +493,11 @@
       });
 
       function handleValveEvent(e) {
-        const id = Number(e.target.dataset.id);
+        const target = e.target.closest("[data-id]") || e.target;
+        const id = Number(target.dataset.id);
         const v = state.valves.find((x) => x.id === id);
         if (!v) return;
-        if (e.target.dataset.act === "size") v.size = e.target.value;
+        if (target.dataset.act === "size") v.size = target.value;
         if (e.target.dataset.act === "open-range") {
           v.open = num(e.target.value, 0);
           const numInput = e.target.closest(".valve-row").querySelector('[data-act="open-num"]');
@@ -700,7 +701,7 @@
         const vText = state.valves.map((v, i) => `V${i + 1}: ${v.size} @ ${v.open}%`).join(" | ");
         const pressText = state.pressUnit === "h" ? `${fmt(pressHours, 2)} h` : `${fmt(pressMin, 1)} min`;
         lastSummary = [
-          `*AIR VENT TRACK v1.0.4*`,
+          `*AIR VENT TRACK v1.0.5*`,
           `Ducto: ${nps} (OD ${fmt(odMm, 1)} mm | t ${fmt(wtMm, 2)} mm | ID ${fmt(idMm, 2)} mm) x ${fmt(lenKm, 2)} km`,
           `Presión: P1=${el("p1").value} ${state.unit} ${state.ref} | Patm=${el("patm").value} ${state.unit} | T=${el("tempC").value}°C`,
           `Compresor: ${compCfm} CFM | Válvulas: ${vText}`,
