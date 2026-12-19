@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="AIR VENT TRACK" />
-  <title>AIR VENT TRACK v1.0.1 · by Fran SaLou</title>
+  <title>AIR VENT TRACK v1.0.2 · by Fran SaLou</title>
   <link rel="icon" type="image/png" href="./favicon.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="manifest" href="./manifest.json" />
@@ -176,7 +176,7 @@
       <div class="brand">
         <img src="./icon-192.png" alt="AIR VENT TRACK Icon" />
         <div>
-          <h1>AIR VENT TRACK <span class="ver-badge">v1.0.1</span></h1>
+          <h1>AIR VENT TRACK <span class="ver-badge">v1.0.2</span></h1>
           <p>Venteo de aire comprimido, velocidad de pig y ETA · by Fran SaLou</p>
         </div>
       </div>
@@ -412,17 +412,16 @@
 
       el("refreshBtn").addEventListener("click", async () => {
         try {
+          if ("serviceWorker" in navigator) {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            await Promise.all(regs.map((r) => r.unregister()));
+          }
           if ("caches" in window) {
             const keys = await caches.keys();
             await Promise.all(keys.map((k) => caches.delete(k)));
           }
-          if ("serviceWorker" in navigator) {
-            const regs = await navigator.serviceWorker.getRegistrations();
-            await Promise.all(regs.map((r) => r.update()));
-          }
-          window.location.reload();
-        } catch {
-          window.location.reload();
+        } finally {
+          window.location.replace(window.location.pathname + "?v=" + Date.now());
         }
       });
 
@@ -699,7 +698,7 @@
         const vText = state.valves.map((v, i) => `V${i + 1}: ${v.size} @ ${v.open}%`).join(" | ");
         const pressText = state.pressUnit === "h" ? `${fmt(pressHours, 2)} h` : `${fmt(pressMin, 1)} min`;
         lastSummary = [
-          `*AIR VENT TRACK v1.0.1*`,
+          `*AIR VENT TRACK v1.0.2*`,
           `Ducto: ${nps} (OD ${fmt(odMm, 1)} mm | t ${fmt(wtMm, 2)} mm | ID ${fmt(idMm, 2)} mm) x ${fmt(lenKm, 2)} km`,
           `Presión: P1=${el("p1").value} ${state.unit} ${state.ref} | Patm=${el("patm").value} ${state.unit} | T=${el("tempC").value}°C`,
           `Compresor: ${compCfm} CFM | Válvulas: ${vText}`,
@@ -709,8 +708,7 @@
           `Llenado estimado: ${pressText} (${fmt(volStdNeed, 0)} Sm³)`,
           `ETA restante (${fmt(remKm, 2)} km): ${fmtTime(etaRemSec)} | Total: ${fmtTime(etaTotSec)}`,
           `_Estimación teórica: validar con manometría en cabecera y trampa._`
-        ].join("
-");
+        ].join("\n");
       }
 
       el("waBtn").addEventListener("click", () => {

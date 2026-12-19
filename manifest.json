@@ -2,7 +2,7 @@
   "name": "AIR VENT TRACK by Fran SaLou",
   "short_name": "AIR VENT TRACK",
   "description": "Calculadora offline de venteo de aire comprimido, velocidad de pig y ETA para ductos de 4\" a 48\".",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
