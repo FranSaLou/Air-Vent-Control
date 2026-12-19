@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="AIR VENT TRACK" />
-  <title>AIR VENT TRACK v1.0.2 · by Fran SaLou</title>
+  <title>AIR VENT TRACK v1.0.4 · by Fran SaLou</title>
   <link rel="icon" type="image/png" href="./favicon.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="manifest" href="./manifest.json" />
@@ -176,7 +176,7 @@
       <div class="brand">
         <img src="./icon-192.png" alt="AIR VENT TRACK Icon" />
         <div>
-          <h1>AIR VENT TRACK <span class="ver-badge">v1.0.2</span></h1>
+          <h1>AIR VENT TRACK <span class="ver-badge">v1.0.4</span></h1>
           <p>Venteo de aire comprimido, velocidad de pig y ETA · by Fran SaLou</p>
         </div>
       </div>
@@ -310,14 +310,14 @@
           <div class="k-sub" id="kMassFlow">0.0 kg/s</div>
         </div>
         <div class="kpi">
-          <div class="kpi-head">
-            <div class="k-label">Llenado / Presurización</div>
+          <div class="k-label">Llenado / Presurización</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;flex-wrap:wrap;">
+            <div class="k-val" id="kPressTime" style="margin-top:0;">0 min</div>
             <div class="seg no-print" id="pressUnitSeg" aria-label="Unidad de tiempo de llenado">
               <button type="button" data-punit="min" class="active">min</button>
               <button type="button" data-punit="h">h</button>
             </div>
           </div>
-          <div class="k-val" id="kPressTime">0 min</div>
           <div class="k-sub" id="kVolStd">0 Sm³ necesarios</div>
         </div>
       </div>
@@ -375,12 +375,12 @@
       };
       const fmt = (n, d = 2) => Number.isFinite(n) ? n.toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d }) : "0";
       const fmtTime = (sec) => {
-        if (!Number.isFinite(sec) || sec <= 0) return "--:--:--";
+        if (!Number.isFinite(sec) || sec <= 0) return "00:00:00";
         const s = Math.round(sec);
         const h = Math.floor(s / 3600);
         const m = Math.floor((s % 3600) / 60);
         const r = s % 60;
-        return [h, m, r].map((x) => String(x).padStart(2, "0")).join(":");
+        return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
       };
       const showToast = (msg) => {
         const t = el("toast");
@@ -492,7 +492,7 @@
         calc();
       });
 
-      el("valveList").addEventListener("input", (e) => {
+      function handleValveEvent(e) {
         const id = Number(e.target.dataset.id);
         const v = state.valves.find((x) => x.id === id);
         if (!v) return;
@@ -508,7 +508,9 @@
           if (rangeInput) rangeInput.value = v.open;
         }
         calc();
-      });
+      }
+      el("valveList").addEventListener("input", handleValveEvent);
+      el("valveList").addEventListener("change", handleValveEvent);
 
       el("valveList").addEventListener("click", (e) => {
         if (e.target.dataset.act === "del" && state.valves.length > 1) {
@@ -698,7 +700,7 @@
         const vText = state.valves.map((v, i) => `V${i + 1}: ${v.size} @ ${v.open}%`).join(" | ");
         const pressText = state.pressUnit === "h" ? `${fmt(pressHours, 2)} h` : `${fmt(pressMin, 1)} min`;
         lastSummary = [
-          `*AIR VENT TRACK v1.0.2*`,
+          `*AIR VENT TRACK v1.0.4*`,
           `Ducto: ${nps} (OD ${fmt(odMm, 1)} mm | t ${fmt(wtMm, 2)} mm | ID ${fmt(idMm, 2)} mm) x ${fmt(lenKm, 2)} km`,
           `Presión: P1=${el("p1").value} ${state.unit} ${state.ref} | Patm=${el("patm").value} ${state.unit} | T=${el("tempC").value}°C`,
           `Compresor: ${compCfm} CFM | Válvulas: ${vText}`,
