@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="AIR VENT TRACK" />
-  <title>AIR VENT TRACK v1.0.7 · by Fran SaLou</title>
+  <title>AIR VENT TRACK v1.0.8 · by Fran SaLou</title>
   <link rel="icon" type="image/png" href="./favicon.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="manifest" href="./manifest.json" />
@@ -176,7 +176,7 @@
       <div class="brand">
         <img src="./icon-192.png" alt="AIR VENT TRACK Icon" />
         <div>
-          <h1>AIR VENT TRACK <span class="ver-badge">v1.0.7</span></h1>
+          <h1>AIR VENT TRACK <span class="ver-badge">v1.0.8</span></h1>
           <p>Venteo de aire comprimido, velocidad de pig y ETA · by Fran SaLou</p>
         </div>
       </div>
@@ -319,6 +319,11 @@
             </div>
           </div>
           <div class="k-sub" id="kVolStd">0 Sm³ necesarios</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-head"><div class="k-label">Caída Dinámica P1 (ΔP/t)</div></div>
+          <div class="k-val" id="kDropRate">0.00 bar/h</div>
+          <div class="k-sub" id="kDropEta">Estable · Sin déficit</div>
         </div>
       </div>
     </section>
@@ -720,15 +725,40 @@
         }
         el("kVolStd").textContent = `${fmt(volStdNeed, 0)} Sm³ en línea (${fmt(pressHours, 2)} h / ${fmt(pressMin, 0)} min)`;
 
+        const deficitSm3h = Math.max(0, totalSm3h - compM3h);
+        const uLabel = state.unit === "bar" ? "bar" : "kg/cm²";
+        let dropRateDispPerH = 0;
+        let dropNote = "Estable · Compresor sostiene P1";
+        let dropSummaryLine = "Caída P1: Estable (sin déficit)";
+
+        if (deficitSm3h > 0 && volM3 > 0 && p1AbsBar > patmBar) {
+          // Isothermal inventory balance: dP_abs/dt = -(Q_vent - Q_comp) * Patm / V_geom
+          const dpBarPerH = (deficitSm3h * patmBar) / volM3;
+          dropRateDispPerH = toDisplayPressure(dpBarPerH);
+          const p1GaugeBar = Math.max(0, p1AbsBar - patmBar);
+          const tEmptyHours = dpBarPerH > 0 ? p1GaugeBar / dpBarPerH : Infinity;
+          const tEmptyText = Number.isFinite(tEmptyHours)
+            ? (state.pressUnit === "h" ? `${fmt(tEmptyHours, 2)} h` : `${fmt(tEmptyHours * 60, 0)} min`)
+            : "—";
+          const pAfter1hBar = Math.max(patmBar, p1AbsBar - dpBarPerH);
+          const pAfter1hDisp = state.ref === "g" ? (pAfter1hBar - patmBar) : pAfter1hBar;
+          dropNote = `A 0 man. en ~${tEmptyText} · P1(1h): ${fmt(toDisplayPressure(pAfter1hDisp), 2)} ${uLabel}`;
+          dropSummaryLine = `Caída P1: -${fmt(dropRateDispPerH, 2)} ${uLabel}/h (0 g en ~${tEmptyText})`;
+        }
+
+        el("kDropRate").textContent = deficitSm3h > 0 ? `-${fmt(dropRateDispPerH, 2)} ${uLabel}/h` : `0,00 ${uLabel}/h`;
+        el("kDropEta").textContent = dropNote;
+
         const vText = state.valves.map((v, i) => `V${i + 1}: ${v.size} @ ${v.open}%`).join(" | ");
         const pressText = state.pressUnit === "h" ? `${fmt(pressHours, 2)} h` : `${fmt(pressMin, 1)} min`;
         lastSummary = [
-          `*AIR VENT TRACK v1.0.7*`,
+          `*AIR VENT TRACK v1.0.8*`,
           `Ducto: ${nps} (OD ${fmt(odMm, 1)} mm | t ${fmt(wtMm, 2)} mm | ID ${fmt(idMm, 2)} mm) x ${fmt(lenKm, 2)} km`,
           `Presión: P1=${el("p1").value} ${state.unit} ${state.ref} | Patm=${el("patm").value} ${state.unit} | T=${el("tempC").value}°C`,
           `Compresor: ${compCfm} CFM | Válvulas: ${vText}`,
           `Venteo total: ${fmt(totalSm3h, 1)} Sm³/h (${fmt(totalScfm, 1)} SCFM)`,
           `Balance: ${balScfm >= 0 ? "+" : ""}${fmt(balScfm, 1)} SCFM`,
+          `${dropSummaryLine}`,
           `Velocidad ef. (k=${fmt(kb, 2)}): ${fmt(vEff, 2)} m/s (${fmt(vEff * 3.6, 2)} km/h) | Obj: ${fmt(vMin, 1)}-${fmt(vMax, 1)} m/s`,
           `Llenado estimado: ${pressText} (${fmt(volStdNeed, 0)} Sm³)`,
           `ETA restante (${fmt(remKm, 2)} km): ${fmtTime(etaRemSec)} | Total: ${fmtTime(etaTotSec)}`,
