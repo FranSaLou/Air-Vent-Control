@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="AIR VENT TRACK" />
-  <title>AIR VENT TRACK v1.0.6 · by Fran SaLou</title>
+  <title>AIR VENT TRACK v1.0.7 · by Fran SaLou</title>
   <link rel="icon" type="image/png" href="./favicon.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="manifest" href="./manifest.json" />
@@ -176,7 +176,7 @@
       <div class="brand">
         <img src="./icon-192.png" alt="AIR VENT TRACK Icon" />
         <div>
-          <h1>AIR VENT TRACK <span class="ver-badge">v1.0.6</span></h1>
+          <h1>AIR VENT TRACK <span class="ver-badge">v1.0.7</span></h1>
           <p>Venteo de aire comprimido, velocidad de pig y ETA · by Fran SaLou</p>
         </div>
       </div>
@@ -460,10 +460,18 @@
         calc();
       });
 
+      function normalizeValveSize(val) {
+        const s = String(val ?? "").trim();
+        if (Object.prototype.hasOwnProperty.call(VALVE_SIZES_MM, s)) return s;
+        const match = Object.keys(VALVE_SIZES_MM).find((k) => k.replace(/[^0-9.]/g, "") === s.replace(/[^0-9.]/g, ""));
+        return match || '2"';
+      }
+
       function renderValves() {
         const list = el("valveList");
         list.innerHTML = "";
         state.valves.forEach((v, idx) => {
+          v.size = normalizeValveSize(v.size);
           const row = document.createElement("div");
           row.className = "valve-row";
           const opts = Object.keys(VALVE_SIZES_MM).map((s) =>
@@ -485,8 +493,32 @@
           const sel = row.querySelector('select[data-act="size"]');
           if (sel) {
             sel.value = v.size;
-            sel.addEventListener("change", () => {
-              v.size = sel.value;
+            const onSizeChange = () => {
+              v.size = normalizeValveSize(sel.value);
+              calc();
+            };
+            sel.addEventListener("change", onSizeChange);
+            sel.addEventListener("input", onSizeChange);
+          }
+          const openRange = row.querySelector('[data-act="open-range"]');
+          const openNum = row.querySelector('[data-act="open-num"]');
+          if (openRange) {
+            openRange.addEventListener("input", () => {
+              v.open = Math.max(0, Math.min(100, num(openRange.value, 0)));
+              if (openNum) openNum.value = v.open;
+              calc();
+            });
+          }
+          if (openNum) {
+            openNum.addEventListener("input", () => {
+              v.open = Math.max(0, Math.min(100, num(openNum.value, 0)));
+              if (openRange) openRange.value = v.open;
+              calc();
+            });
+            openNum.addEventListener("change", () => {
+              v.open = Math.max(0, Math.min(100, num(openNum.value, 0)));
+              openNum.value = v.open;
+              if (openRange) openRange.value = v.open;
               calc();
             });
           }
@@ -499,27 +531,6 @@
         renderValves();
         calc();
       });
-
-      function handleValveEvent(e) {
-        const target = e.target.closest("[data-id]") || e.target;
-        const id = Number(target.dataset.id);
-        const v = state.valves.find((x) => x.id === id);
-        if (!v) return;
-        if (target.dataset.act === "size") v.size = target.value;
-        if (e.target.dataset.act === "open-range") {
-          v.open = num(e.target.value, 0);
-          const numInput = e.target.closest(".valve-row").querySelector('[data-act="open-num"]');
-          if (numInput) numInput.value = v.open;
-        }
-        if (e.target.dataset.act === "open-num") {
-          v.open = Math.max(0, Math.min(100, num(e.target.value, 0)));
-          const rangeInput = e.target.closest(".valve-row").querySelector('[data-act="open-range"]');
-          if (rangeInput) rangeInput.value = v.open;
-        }
-        calc();
-      }
-      el("valveList").addEventListener("input", handleValveEvent);
-      el("valveList").addEventListener("change", handleValveEvent);
 
       el("valveList").addEventListener("click", (e) => {
         if (e.target.dataset.act === "del" && state.valves.length > 1) {
@@ -654,6 +665,7 @@
           const vm = el(`vm-${v.id}`);
           if (vm) {
             vm.innerHTML = `
+              <span>DN: <strong>${sizeKey} (${fmt(dvMm, 1)} mm)</strong></span>
               <span>Área ef.: <strong>${fmt(aEffM2 * 1e6, 0)} mm²</strong></span>
               <span>Caudal: <strong>${fmt(qSm3h, 1)} Sm³/h</strong> (${fmt(qScfm, 1)} SCFM)</span>
               <span class="badge ${isSonic ? "b-warn" : "b-info"}">${p1Pa <= p2Pa ? "SIN ΔP" : (isSonic ? "SÓNICO" : "SUBSÓNICO")}</span>
@@ -711,7 +723,7 @@
         const vText = state.valves.map((v, i) => `V${i + 1}: ${v.size} @ ${v.open}%`).join(" | ");
         const pressText = state.pressUnit === "h" ? `${fmt(pressHours, 2)} h` : `${fmt(pressMin, 1)} min`;
         lastSummary = [
-          `*AIR VENT TRACK v1.0.6*`,
+          `*AIR VENT TRACK v1.0.7*`,
           `Ducto: ${nps} (OD ${fmt(odMm, 1)} mm | t ${fmt(wtMm, 2)} mm | ID ${fmt(idMm, 2)} mm) x ${fmt(lenKm, 2)} km`,
           `Presión: P1=${el("p1").value} ${state.unit} ${state.ref} | Patm=${el("patm").value} ${state.unit} | T=${el("tempC").value}°C`,
           `Compresor: ${compCfm} CFM | Válvulas: ${vText}`,
