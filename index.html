@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AIR VENT TRACK" />
+  <title>AIR VENT TRACK v1.0.0 · by Fran SaLou</title>
+  <link rel="icon" type="image/png" href="./favicon.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root {
+      --bg: #0b1220;
+      --surface: #111b2e;
+      --surface-2: #17233b;
+      --border: #253452;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #f59e0b;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --radius: 14px;
+    }
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #d97706;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      padding: 12px 12px 40px;
+      min-height: 100vh;
+    }
+    .app { max-width: 960px; margin: 0 auto; display: grid; gap: 14px; }
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border); }
+    .brand h1 { font-size: 1.08rem; letter-spacing: 0.3px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .ver-badge {
+      font-size: 0.7rem; font-weight: 700; padding: 2px 7px;
+      border-radius: 999px; background: rgba(56,189,248,0.16); color: var(--accent);
+      border: 1px solid rgba(56,189,248,0.35);
+    }
+    .brand p { font-size: 0.76rem; color: var(--muted); }
+    .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    button, .btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    button:hover { border-color: var(--accent); }
+    .btn-primary { background: var(--accent); color: #06131f; border-color: var(--accent); }
+    .btn-warn { background: var(--accent-2); color: #111827; border-color: var(--accent-2); }
+    .btn-danger { color: var(--danger); border-color: rgba(239,68,68,0.4); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+    .card-title {
+      font-size: 0.9rem; font-weight: 700; color: var(--accent);
+      margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    label { font-size: 0.75rem; color: var(--muted); font-weight: 600; }
+    input, select {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    input[type="range"] { padding: 0; accent-color: var(--accent); }
+    .seg { display: inline-flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; overflow: hidden; }
+    .seg button { border: none; border-radius: 0; padding: 6px 10px; font-size: 0.76rem; background: transparent; color: var(--muted); }
+    .seg button.active { background: var(--accent); color: #06131f; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip {
+      padding: 4px 9px; font-size: 0.74rem; border-radius: 999px;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); cursor: pointer;
+    }
+    .chip:hover, .chip.active { border-color: var(--accent); color: var(--text); }
+    .info-bar {
+      margin-top: 10px; padding: 8px 10px; border-radius: 9px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      font-size: 0.8rem; display: flex; flex-wrap: wrap; gap: 12px; color: var(--muted);
+    }
+    .info-bar strong { color: var(--text); }
+    .valve-row {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px; display: grid; gap: 8px; margin-bottom: 8px;
+    }
+    .valve-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+    .valve-metrics { font-size: 0.76rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 10px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+    }
+    .b-ok { background: rgba(34,197,94,0.16); color: var(--ok); border: 1px solid rgba(34,197,94,0.35); }
+    .b-warn { background: rgba(245,158,11,0.16); color: var(--warn); border: 1px solid rgba(245,158,11,0.35); }
+    .b-danger { background: rgba(239,68,68,0.16); color: var(--danger); border: 1px solid rgba(239,68,68,0.35); }
+    .b-info { background: rgba(56,189,248,0.16); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .kpi {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 11px; padding: 10px 12px;
+    }
+    .kpi .k-label { font-size: 0.72rem; color: var(--muted); }
+    .kpi .k-val { font-size: 1.18rem; font-weight: 800; margin-top: 2px; }
+    .kpi .k-sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+    .actions-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+    .scenario-list { display: grid; gap: 6px; margin-top: 10px; }
+    .scenario-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px;
+      font-size: 0.8rem;
+    }
+    #installBtn { display: none; }
+    #toast {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      background: var(--accent); color: #06131f; font-weight: 700; font-size: 0.82rem;
+      padding: 8px 14px; border-radius: 999px; opacity: 0; pointer-events: none; transition: 0.2s;
+      z-index: 999;
+    }
+    #toast.show { opacity: 1; }
+    @media print {
+      body { background: #fff; color: #000; padding: 0; }
+      .header-actions, .chips, .actions-bar, #installBtn, .no-print { display: none !important; }
+      .card, .kpi, .valve-row, header { border-color: #cbd5e1; background: #fff; color: #000; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <img src="./icon-192.png" alt="AIR VENT TRACK Icon" />
+        <div>
+          <h1>AIR VENT TRACK <span class="ver-badge">v1.0.0</span></h1>
+          <p>Venteo de aire comprimido, velocidad de pig y ETA · by Fran SaLou</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="installBtn" class="btn-warn">📲 Instalar App</button>
+        <button id="themeBtn">☀️ Tema</button>
+      </div>
+    </header>
+
+    <!-- 1. Ducto -->
+    <section class="card">
+      <div class="card-title">1. Geometría del Ducto (OD 4" a 48")</div>
+      <div class="grid-3">
+        <div class="field">
+          <label for="nps">Diámetro Nominal (NPS)</label>
+          <select id="nps"></select>
+        </div>
+        <div class="field">
+          <label for="wt">Espesor de pared (mm)</label>
+          <input id="wt" type="text" inputmode="decimal" value="9.27" />
+        </div>
+        <div class="field">
+          <label for="lengthKm">Largo total (km)</label>
+          <input id="lengthKm" type="text" inputmode="decimal" value="8.5" />
+        </div>
+      </div>
+      <div class="info-bar" id="pipeInfo">
+        <span>OD: <strong>273.0 mm</strong></span>
+        <span>ID: <strong>254.46 mm</strong> (10.02")</span>
+        <span>Sección A: <strong>0.0509 m²</strong></span>
+        <span>Volumen V: <strong>432.2 m³</strong></span>
+      </div>
+    </section>
+
+    <!-- 2. Operación -->
+    <section class="card">
+      <div class="card-title">
+        <span>2. Condiciones de Operación</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <div class="seg" id="unitSeg">
+            <button type="button" data-unit="bar" class="active">bar</button>
+            <button type="button" data-unit="kg">kg/cm²</button>
+          </div>
+          <div class="seg" id="refSeg">
+            <button type="button" data-ref="g" class="active">Man. (g)</button>
+            <button type="button" data-ref="a">Abs. (a)</button>
+          </div>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="field">
+          <label for="p1" id="p1Label">Presión línea P1 (bar g)</label>
+          <input id="p1" type="text" inputmode="decimal" value="2.0" />
+        </div>
+        <div class="field">
+          <label for="patm" id="patmLabel">Presión atm. Patm (bar)</label>
+          <input id="patm" type="text" inputmode="decimal" value="1.013" />
+        </div>
+        <div class="field">
+          <label for="tempC">Temperatura aire (°C)</label>
+          <input id="tempC" type="text" inputmode="decimal" value="20" />
+        </div>
+        <div class="field">
+          <label for="cd">Coef. descarga (Cd)</label>
+          <input id="cd" type="text" inputmode="decimal" value="0.62" />
+        </div>
+        <div class="field">
+          <label for="compCfm">Compresor empuje (CFM)</label>
+          <input id="compCfm" type="text" inputmode="decimal" value="750" />
+        </div>
+        <div class="field">
+          <label for="remKm">Distancia restante PK (km)</label>
+          <input id="remKm" type="text" inputmode="decimal" value="8.5" />
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:12px;">
+        <div class="field">
+          <label for="kbypass">Factor bypass / fugas (k_bypass): <strong id="kbVal">0.90</strong></label>
+          <input id="kbypassRange" type="range" min="0.50" max="1.00" step="0.01" value="0.90" />
+          <input id="kbypass" type="text" inputmode="decimal" value="0.90" />
+        </div>
+        <div class="field">
+          <label>Rango de velocidad objetivo (m/s)</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <input id="vMin" type="text" inputmode="decimal" value="1.0" placeholder="v_min" />
+            <input id="vMax" type="text" inputmode="decimal" value="3.0" placeholder="v_max" />
+          </div>
+          <div class="chips no-print" id="velPresets">
+            <span class="chip" data-vmin="1.0" data-vmax="3.0">Limpieza 1.0–3.0</span>
+            <span class="chip" data-vmin="0.5" data-vmax="2.0">Calibración 0.5–2.0</span>
+            <span class="chip" data-vmin="1.0" data-vmax="2.5">MFL 1.0–2.5</span>
+            <span class="chip" data-vmin="0.5" data-vmax="1.5">UT 0.5–1.5</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Válvulas -->
+    <section class="card">
+      <div class="card-title">
+        <span>3. Válvulas de Venteo Múltiples</span>
+        <button id="addValveBtn" class="btn-primary no-print">+ Agregar válvula</button>
+      </div>
+      <div id="valveList"></div>
+    </section>
+
+    <!-- 4. Dashboard -->
+    <section class="card">
+      <div class="card-title">
+        <span>4. Resultados en Vivo</span>
+        <span id="velStatus" class="badge b-ok">ÓPTIMA</span>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="k-label">Caudal Venteo Total</div>
+          <div class="k-val" id="kVentSm3h">0 Sm³/h</div>
+          <div class="k-sub" id="kVentScfm">0 SCFM</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">Balance vs Compresor</div>
+          <div class="k-val" id="kBalance">0 SCFM</div>
+          <div class="k-sub" id="kBalNote">—</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">Velocidad Efectiva (k_bypass)</div>
+          <div class="k-val" id="kVelEff">0.00 m/s</div>
+          <div class="k-sub" id="kVelSub">0.00 km/h · Teórica 0.00 m/s</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">ETA Restante / Total</div>
+          <div class="k-val" id="kEtaRem">00:00:00</div>
+          <div class="k-sub" id="kEtaTot">Total: 00:00:00</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">Objetivo Velocidad</div>
+          <div class="k-val" id="kTarget">1.0 – 3.0 m/s</div>
+          <div class="k-sub" id="kMassFlow">0.0 kg/s</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">Llenado / Presurización</div>
+          <div class="k-val" id="kPressTime">0 min</div>
+          <div class="k-sub" id="kVolStd">0 Sm³ necesarios</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Acciones y Escenarios -->
+    <section class="card no-print">
+      <div class="card-title">5. Reportes y Escenarios Offline</div>
+      <div class="actions-bar">
+        <button id="waBtn" class="btn-primary">📤 Enviar por WhatsApp</button>
+        <button id="copyBtn">📋 Copiar reporte</button>
+        <button id="printBtn">🖨️ Imprimir / PDF</button>
+        <button id="saveBtn" class="btn-warn">💾 Guardar escenario</button>
+      </div>
+      <div class="scenario-list" id="scenarioList"></div>
+    </section>
+  </div>
+
+  <div id="toast">Listo</div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const PIPE_OD_MM = {
+        '4"': 114.3, '6"': 168.3, '8"': 219.1, '10"': 273.0, '12"': 323.8,
+        '14"': 355.6, '16"': 406.4, '18"': 457.2, '20"': 508.0, '24"': 609.6,
+        '26"': 660.4, '28"': 711.2, '30"': 762.0, '32"': 812.8, '36"': 914.4,
+        '40"': 1016.0, '42"': 1066.8, '48"': 1219.2
+      };
+      const VALVE_SIZES_MM = {
+        '1/2"': 12.7, '3/4"': 19.05, '1"': 25.4, '1.5"': 38.1, '2"': 50.8,
+        '3"': 76.2, '4"': 101.6, '6"': 152.4, '8"': 203.2
+      };
+      const BAR_TO_KG = 1.0197162;
+      const CFM_TO_M3H = 1.6990108;
+      const R_AIR = 287.05;
+      const GAMMA = 1.4;
+      const RHO_STD = 1.225;
+
+      let state = {
+        unit: "bar",
+        ref: "g",
+        valves: [{ id: 1, size: '2"', open: 50 }]
+      };
+
+      const el = (id) => document.getElementById(id);
+      const num = (v, fallback = 0) => {
+        const s = String(v ?? "").trim().replace(",", ".");
+        const n = parseFloat(s);
+        return Number.isFinite(n) ? n : fallback;
+      };
+      const fmt = (n, d = 2) => Number.isFinite(n) ? n.toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d }) : "0";
+      const fmtTime = (sec) => {
+        if (!Number.isFinite(sec) || sec <= 0) return "--:--:--";
+        const s = Math.round(sec);
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const r = s % 60;
+        return [h, m, r].map((x) => String(x).padStart(2, "0")).join(":");
+      };
+      const showToast = (msg) => {
+        const t = el("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        setTimeout(() => t.classList.remove("show"), 2200);
+      };
+
+      // Populate NPS
+      const npsSel = el("nps");
+      Object.keys(PIPE_OD_MM).forEach((k) => {
+        const opt = document.createElement("option");
+        opt.value = k;
+        opt.textContent = `${k} (OD ${PIPE_OD_MM[k]} mm)`;
+        if (k === '10"') opt.selected = true;
+        npsSel.appendChild(opt);
+      });
+
+      // Theme
+      const savedTheme = localStorage.getItem("avt_theme") || "dark";
+      document.documentElement.setAttribute("data-theme", savedTheme);
+      el("themeBtn").textContent = savedTheme === "dark" ? "☀️ Tema" : "🌙 Tema";
+      el("themeBtn").addEventListener("click", () => {
+        const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        localStorage.setItem("avt_theme", next);
+        el("themeBtn").textContent = next === "dark" ? "☀️ Tema" : "🌙 Tema";
+      });
+
+      // PWA Install Prompt
+      let deferredPrompt = null;
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        el("installBtn").style.display = "inline-flex";
+      });
+      el("installBtn").addEventListener("click", async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        el("installBtn").style.display = "none";
+      });
+
+      // Service Worker Registration
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+        });
+      }
+
+      // Render valves
+      function renderValves() {
+        const list = el("valveList");
+        list.innerHTML = "";
+        state.valves.forEach((v, idx) => {
+          const row = document.createElement("div");
+          row.className = "valve-row";
+          const opts = Object.keys(VALVE_SIZES_MM).map((s) =>
+            `<option value="${s}" ${s === v.size ? "selected" : ""}>${s} (${VALVE_SIZES_MM[s]} mm)</option>`
+          ).join("");
+          row.innerHTML = `
+            <div class="valve-top">
+              <strong>Válvula #${idx + 1}</strong>
+              <select data-act="size" data-id="${v.id}" style="width:auto;">${opts}</select>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <input type="text" inputmode="decimal" data-act="open-num" data-id="${v.id}" value="${v.open}" style="width:62px;text-align:center;" />
+                <span style="font-size:0.8rem;color:var(--muted);">%</span>
+              </div>
+              <button type="button" class="btn-danger no-print" data-act="del" data-id="${v.id}" ${state.valves.length === 1 ? "disabled" : ""}>✕</button>
+            </div>
+            <input type="range" min="0" max="100" step="1" data-act="open-range" data-id="${v.id}" value="${v.open}" />
+            <div class="valve-metrics" id="vm-${v.id}"></div>
+          `;
+          list.appendChild(row);
+        });
+      }
+
+      el("addValveBtn").addEventListener("click", () => {
+        const nextId = Date.now();
+        state.valves.push({ id: nextId, size: '2"', open: 25 });
+        renderValves();
+        calc();
+      });
+
+      el("valveList").addEventListener("input", (e) => {
+        const id = Number(e.target.dataset.id);
+        const v = state.valves.find((x) => x.id === id);
+        if (!v) return;
+        if (e.target.dataset.act === "size") v.size = e.target.value;
+        if (e.target.dataset.act === "open-range") {
+          v.open = num(e.target.value, 0);
+          const numInput = e.target.closest(".valve-row").querySelector('[data-act="open-num"]');
+          if (numInput) numInput.value = v.open;
+        }
+        if (e.target.dataset.act === "open-num") {
+          v.open = Math.max(0, Math.min(100, num(e.target.value, 0)));
+          const rangeInput = e.target.closest(".valve-row").querySelector('[data-act="open-range"]');
+          if (rangeInput) rangeInput.value = v.open;
+        }
+        calc();
+      });
+
+      el("valveList").addEventListener("click", (e) => {
+        if (e.target.dataset.act === "del" && state.valves.length > 1) {
+          const id = Number(e.target.dataset.id);
+          state.valves = state.valves.filter((x) => x.id !== id);
+          renderValves();
+          calc();
+        }
+      });
+
+      // Unit & Ref Toggles
+      el("unitSeg").addEventListener("click", (e) => {
+        if (!e.target.dataset.unit || e.target.dataset.unit === state.unit) return;
+        const oldU = state.unit;
+        const newU = e.target.dataset.unit;
+        const factor = newU === "kg" ? BAR_TO_KG : 1 / BAR_TO_KG;
+        el("p1").value = (num(el("p1").value) * factor).toFixed(3);
+        el("patm").value = (num(el("patm").value) * factor).toFixed(3);
+        state.unit = newU;
+        el("unitSeg").querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.unit === newU));
+        updateLabels();
+        calc();
+      });
+
+      el("refSeg").addEventListener("click", (e) => {
+        if (!e.target.dataset.ref || e.target.dataset.ref === state.ref) return;
+        state.ref = e.target.dataset.ref;
+        el("refSeg").querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.ref === state.ref));
+        updateLabels();
+        calc();
+      });
+
+      function updateLabels() {
+        const uLabel = state.unit === "bar" ? "bar" : "kg/cm²";
+        const rLabel = state.ref === "g" ? "g" : "a";
+        el("p1Label").textContent = `Presión línea P1 (${uLabel} ${rLabel})`;
+        el("patmLabel").textContent = `Presión atm. Patm (${uLabel})`;
+      }
+
+      // kbypass sync
+      el("kbypassRange").addEventListener("input", () => {
+        el("kbypass").value = el("kbypassRange").value;
+        calc();
+      });
+      el("kbypass").addEventListener("input", () => {
+        const v = Math.max(0.5, Math.min(1, num(el("kbypass").value, 0.9)));
+        el("kbypassRange").value = v;
+        calc();
+      });
+
+      // Velocity presets
+      el("velPresets").addEventListener("click", (e) => {
+        if (!e.target.dataset.vmin) return;
+        el("vMin").value = e.target.dataset.vmin;
+        el("vMax").value = e.target.dataset.vmax;
+        calc();
+      });
+
+      // Inputs trigger calc
+      ["nps", "wt", "lengthKm", "p1", "patm", "tempC", "cd", "compCfm", "remKm", "vMin", "vMax"].forEach((id) => {
+        el(id).addEventListener("input", calc);
+        el(id).addEventListener("change", calc);
+      });
+
+      let lastSummary = "";
+
+      function calc() {
+        const nps = el("nps").value;
+        const odMm = PIPE_OD_MM[nps] || 273.0;
+        const wtMm = Math.max(0.1, num(el("wt").value, 9.27));
+        const idMm = Math.max(1, odMm - 2 * wtMm);
+        const idM = idMm / 1000;
+        const areaM2 = Math.PI * (idM / 2) ** 2;
+        const lenKm = Math.max(0.001, num(el("lengthKm").value, 8.5));
+        const remKm = Math.max(0, num(el("remKm").value, lenKm));
+        const volM3 = areaM2 * lenKm * 1000;
+
+        el("pipeInfo").innerHTML = `
+          <span>OD: <strong>${fmt(odMm, 1)} mm</strong></span>
+          <span>ID: <strong>${fmt(idMm, 2)} mm</strong> (${fmt(idMm / 25.4, 2)}")</span>
+          <span>Sección A: <strong>${fmt(areaM2, 4)} m²</strong></span>
+          <span>Volumen V: <strong>${fmt(volM3, 1)} m³</strong></span>
+        `;
+
+        const uFactor = state.unit === "kg" ? 1 / BAR_TO_KG : 1;
+        const patmBar = Math.max(0.5, num(el("patm").value, 1.013) * uFactor);
+        const p1InputBar = Math.max(0, num(el("p1").value, 2.0) * uFactor);
+        const p1AbsBar = state.ref === "g" ? p1InputBar + patmBar : Math.max(patmBar, p1InputBar);
+        const p1Pa = p1AbsBar * 1e5;
+        const p2Pa = patmBar * 1e5;
+        const T_K = Math.max(200, num(el("tempC").value, 20) + 273.15);
+        const Cd = Math.max(0.1, Math.min(1, num(el("cd").value, 0.62)));
+        const compCfm = Math.max(1, num(el("compCfm").value, 750));
+        const compM3h = compCfm * CFM_TO_M3H;
+        const kb = Math.max(0.5, Math.min(1, num(el("kbypass").value, 0.9)));
+        el("kbVal").textContent = fmt(kb, 2);
+
+        const critRatio = Math.pow(2 / (GAMMA + 1), GAMMA / (GAMMA - 1));
+        const pr = p2Pa / p1Pa;
+        const isSonic = pr <= critRatio;
+
+        let totalMass = 0;
+        let totalSm3h = 0;
+        state.valves.forEach((v) => {
+          const dvMm = VALVE_SIZES_MM[v.size] || 50.8;
+          const aFullM2 = Math.PI * ((dvMm / 1000) / 2) ** 2;
+          const aEffM2 = aFullM2 * (v.open / 100);
+          let mDot = 0;
+          if (p1Pa > p2Pa && aEffM2 > 0) {
+            if (isSonic) {
+              mDot = Cd * aEffM2 * p1Pa * Math.sqrt((GAMMA / (R_AIR * T_K)) * Math.pow(2 / (GAMMA + 1), (GAMMA + 1) / (GAMMA - 1)));
+            } else {
+              const term = Math.max(0, Math.pow(pr, 2 / GAMMA) - Math.pow(pr, (GAMMA + 1) / GAMMA));
+              mDot = Cd * aEffM2 * p1Pa * Math.sqrt((2 * GAMMA / ((GAMMA - 1) * R_AIR * T_K)) * term);
+            }
+          }
+          const qSm3h = (mDot / RHO_STD) * 3600;
+          const qScfm = qSm3h / CFM_TO_M3H;
+          totalMass += mDot;
+          totalSm3h += qSm3h;
+          const vm = el(`vm-${v.id}`);
+          if (vm) {
+            vm.innerHTML = `
+              <span>Área ef.: <strong>${fmt(aEffM2 * 1e6, 0)} mm²</strong></span>
+              <span>Caudal: <strong>${fmt(qSm3h, 1)} Sm³/h</strong> (${fmt(qScfm, 1)} SCFM)</span>
+              <span class="badge ${isSonic ? "b-warn" : "b-info"}">${isSonic ? "SÓNICO" : "SUBSÓNICO"}</span>
+            `;
+          }
+        });
+
+        const totalScfm = totalSm3h / CFM_TO_M3H;
+        const balScfm = compCfm - totalScfm;
+        const qBottleneckSm3h = Math.min(compM3h, totalSm3h);
+        const qLineM3s = (qBottleneckSm3h / 3600) * (patmBar / p1AbsBar) * (T_K / 288.15);
+        const vTheo = qLineM3s / areaM2;
+        const vEff = vTheo * kb;
+        const etaTotSec = vEff > 0 ? (lenKm * 1000) / vEff : 0;
+        const etaRemSec = vEff > 0 ? (remKm * 1000) / vEff : 0;
+
+        const volStdNeed = volM3 * (p1AbsBar / patmBar);
+        const pressMin = compM3h > 0 ? (volStdNeed / compM3h) * 60 : 0;
+
+        const vMin = Math.max(0, num(el("vMin").value, 1.0));
+        const vMax = Math.max(vMin + 0.1, num(el("vMax").value, 3.0));
+        const st = el("velStatus");
+        if (vEff <= 0) {
+          st.className = "badge b-warn"; st.textContent = "SIN FLUJO";
+        } else if (vEff < vMin * 0.5) {
+          st.className = "badge b-danger"; st.textContent = "BAJA · RIESGO STALL";
+        } else if (vEff < vMin) {
+          st.className = "badge b-warn"; st.textContent = "BAJA · PRECAUCIÓN";
+        } else if (vEff > vMax) {
+          st.className = "badge b-danger"; st.textContent = "ALTA · EXCESIVA";
+        } else {
+          st.className = "badge b-ok"; st.textContent = "ÓPTIMA";
+        }
+
+        el("kVentSm3h").textContent = `${fmt(totalSm3h, 1)} Sm³/h`;
+        el("kVentScfm").textContent = `${fmt(totalScfm, 1)} SCFM (${isSonic ? "Sónico" : "Subsónico"})`;
+        el("kBalance").textContent = `${balScfm >= 0 ? "+" : ""}${fmt(balScfm, 1)} SCFM`;
+        el("kBalNote").textContent = balScfm >= 0 ? "Compresor sostiene presión" : "Venteo supera al compresor";
+        el("kVelEff").textContent = `${fmt(vEff, 2)} m/s`;
+        el("kVelSub").textContent = `${fmt(vEff * 3.6, 2)} km/h · Teórica ${fmt(vTheo, 2)} m/s`;
+        el("kEtaRem").textContent = fmtTime(etaRemSec);
+        el("kEtaTot").textContent = `Total (${fmt(lenKm, 1)} km): ${fmtTime(etaTotSec)}`;
+        el("kTarget").textContent = `${fmt(vMin, 1)} – ${fmt(vMax, 1)} m/s`;
+        el("kMassFlow").textContent = `${fmt(totalMass, 3)} kg/s`;
+        el("kPressTime").textContent = `${fmt(pressMin, 1)} min`;
+        el("kVolStd").textContent = `${fmt(volStdNeed, 0)} Sm³ en línea`;
+
+        const vText = state.valves.map((v, i) => `V${i + 1}: ${v.size} @ ${v.open}%`).join(" | ");
+        lastSummary = [
+          `*AIR VENT TRACK v1.0.0*`,
+          `Ducto: ${nps} (OD ${fmt(odMm, 1)} mm | t ${fmt(wtMm, 2)} mm | ID ${fmt(idMm, 2)} mm) x ${fmt(lenKm, 2)} km`,
+          `Presión: P1=${el("p1").value} ${state.unit} ${state.ref} | Patm=${el("patm").value} ${state.unit} | T=${el("tempC").value}°C`,
+          `Compresor: ${compCfm} CFM | Válvulas: ${vText}`,
+          `Venteo total: ${fmt(totalSm3h, 1)} Sm³/h (${fmt(totalScfm, 1)} SCFM) [${isSonic ? "Sónico" : "Subsónico"}]`,
+          `Balance: ${balScfm >= 0 ? "+" : ""}${fmt(balScfm, 1)} SCFM`,
+          `Velocidad ef. (k=${fmt(kb, 2)}): ${fmt(vEff, 2)} m/s (${fmt(vEff * 3.6, 2)} km/h) | Obj: ${fmt(vMin, 1)}-${fmt(vMax, 1)} m/s`,
+          `ETA restante (${fmt(remKm, 2)} km): ${fmtTime(etaRemSec)} | Total: ${fmtTime(etaTotSec)}`
+        ].join("\n");
+      }
+
+      // Reports
+      el("waBtn").addEventListener("click", () => {
+        window.open("https://wa.me/?text=" + encodeURIComponent(lastSummary), "_blank");
+      });
+      el("copyBtn").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(lastSummary);
+          showToast("Reporte copiado");
+        } catch {
+          showToast("No se pudo copiar");
+        }
+      });
+      el("printBtn").addEventListener("click", () => window.print());
+
+      // Scenarios
+      function loadScenarios() {
+        const list = el("scenarioList");
+        const arr = JSON.parse(localStorage.getItem("avt_scenarios_v1") || "[]");
+        list.innerHTML = "";
+        arr.forEach((s, idx) => {
+          const div = document.createElement("div");
+          div.className = "scenario-item";
+          div.innerHTML = `
+            <div><strong>${s.name}</strong> · ${s.nps} (${s.lengthKm} km) · ${s.p1} ${s.unit} ${s.ref}</div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" data-sc="load" data-idx="${idx}">Cargar</button>
+              <button type="button" class="btn-danger" data-sc="del" data-idx="${idx}">✕</button>
+            </div>
+          `;
+          list.appendChild(div);
+        });
+      }
+
+      el("saveBtn").addEventListener("click", () => {
+        const name = prompt("Nombre del escenario:", `${el("nps").value} · ${el("p1").value} ${state.unit}`);
+        if (!name) return;
+        const arr = JSON.parse(localStorage.getItem("avt_scenarios_v1") || "[]");
+        arr.unshift({
+          name,
+          nps: el("nps").value, wt: el("wt").value, lengthKm: el("lengthKm").value,
+          p1: el("p1").value, patm: el("patm").value, tempC: el("tempC").value,
+          cd: el("cd").value, compCfm: el("compCfm").value, remKm: el("remKm").value,
+          kbypass: el("kbypass").value, vMin: el("vMin").value, vMax: el("vMax").value,
+          unit: state.unit, ref: state.ref, valves: state.valves
+        });
+        localStorage.setItem("avt_scenarios_v1", JSON.stringify(arr.slice(0, 15)));
+        loadScenarios();
+        showToast("Escenario guardado");
+      });
+
+      el("scenarioList").addEventListener("click", (e) => {
+        const idx = Number(e.target.dataset.idx);
+        const arr = JSON.parse(localStorage.getItem("avt_scenarios_v1") || "[]");
+        if (e.target.dataset.sc === "del") {
+          arr.splice(idx, 1);
+          localStorage.setItem("avt_scenarios_v1", JSON.stringify(arr));
+          loadScenarios();
+        } else if (e.target.dataset.sc === "load" && arr[idx]) {
+          const s = arr[idx];
+          el("nps").value = s.nps; el("wt").value = s.wt; el("lengthKm").value = s.lengthKm;
+          el("p1").value = s.p1; el("patm").value = s.patm; el("tempC").value = s.tempC;
+          el("cd").value = s.cd; el("compCfm").value = s.compCfm; el("remKm").value = s.remKm;
+          el("kbypass").value = s.kbypass; el("kbypassRange").value = s.kbypass;
+          el("vMin").value = s.vMin; el("vMax").value = s.vMax;
+          state.unit = s.unit; state.ref = s.ref; state.valves = s.valves || [{ id: 1, size: '2"', open: 50 }];
+          el("unitSeg").querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.unit === state.unit));
+          el("refSeg").querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.ref === state.ref));
+          updateLabels(); renderValves(); calc();
+          showToast("Escenario cargado");
+        }
+      });
+
+      renderValves();
+      loadScenarios();
+      calc();
+    });
+  </script>
+</body>
+</html>
