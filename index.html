@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="AIR VENT TRACK" />
-  <title>AIR VENT TRACK v1.0.9 · by Fran SaLou</title>
+  <title>AIR VENT TRACK v1.1.0 · by Fran SaLou</title>
   <link rel="icon" type="image/png" href="./favicon.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="manifest" href="./manifest.json" />
@@ -198,8 +198,8 @@
       <div class="brand">
         <img src="./icon-192.png" alt="AIR VENT TRACK Icon" />
         <div>
-          <h1>AIR VENT TRACK <span class="ver-badge">v1.0.9</span></h1>
-          <p>Venteo de aire comprimido, velocidad de pig y ETA · by Fran SaLou</p>
+          <h1>AIR VENT TRACK <span class="ver-badge">v1.1.0</span></h1>
+          <p>Venteo de aire comprimido, contrapresión P2, ΔP, velocidad de pig y ETA · by Fran SaLou</p>
         </div>
       </div>
       <div class="header-actions">
@@ -245,8 +245,12 @@
       </div>
       <div class="grid-3">
         <div class="field">
-          <label for="p1" id="p1Label">Presión línea P1 (bar g)</label>
+          <label for="p1" id="p1Label">Presión empuje P1 (bar g)</label>
           <input id="p1" type="text" inputmode="decimal" value="2.0" />
+        </div>
+        <div class="field">
+          <label for="p2Front" id="p2Label">Presión delante P2 (bar g)</label>
+          <input id="p2Front" type="text" inputmode="decimal" value="1.5" />
         </div>
         <div class="field">
           <label for="patm" id="patmLabel">Presión atm. Patm (bar)</label>
@@ -294,7 +298,7 @@
 
     <section class="card">
       <div class="card-title">
-        <span>3. Válvulas de Venteo Múltiples</span>
+        <span>3. Válvulas de Venteo Múltiples (descargan P2 → Patm)</span>
         <button id="addValveBtn" class="btn-primary no-print">+ Agregar válvula</button>
       </div>
       <div id="valveList"></div>
@@ -306,6 +310,11 @@
         <span id="velStatus" class="badge b-ok">ÓPTIMA</span>
       </div>
       <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-head"><div class="k-label">Diferencial ΔP (P1 − P2)</div></div>
+          <div class="k-val" id="kDeltaP">0.00 bar</div>
+          <div class="k-sub" id="kDeltaPNote">—</div>
+        </div>
         <div class="kpi">
           <div class="kpi-head"><div class="k-label">Caudal Venteo Total</div></div>
           <div class="k-val" id="kVentSm3h">0 Sm³/h</div>
@@ -332,7 +341,7 @@
           <div class="k-sub" id="kMassFlow">0.0 kg/s</div>
         </div>
         <div class="kpi">
-          <div class="k-label">Llenado / Presurización</div>
+          <div class="kpi-head"><div class="k-label">Llenado / Presurización</div></div>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;flex-wrap:wrap;">
             <div class="k-val" id="kPressTime" style="margin-top:0;">0 min</div>
             <div class="seg no-print" id="pressUnitSeg" aria-label="Unidad de tiempo de llenado">
@@ -343,7 +352,7 @@
           <div class="k-sub" id="kVolStd">0 Sm³ necesarios</div>
         </div>
         <div class="kpi">
-          <div class="kpi-head"><div class="k-label">Caída Dinámica P1 (ΔP/t)</div></div>
+          <div class="kpi-head"><div class="k-label">Evolución P2 (ΔP2/t)</div></div>
           <div class="k-val" id="kDropRate">0.00 bar/h</div>
           <div class="k-sub" id="kDropEta">Estable · Sin déficit</div>
         </div>
@@ -352,13 +361,14 @@
 
     <section class="card">
       <div class="card-title">
-        <span>4b. Curva Dinámica: Velocidad, Caudal de Empuje y Presión P1</span>
+        <span>4b. Curva Dinámica: Velocidad, P1, P2 y ΔP</span>
         <span class="badge b-info" id="chartHorizonBadge">Horizonte: 2.0 h</span>
       </div>
       <div class="chart-legend">
         <span><i class="legend-dot" style="background:#38bdf8;"></i>Velocidad pig (m/s)</span>
-        <span><i class="legend-dot" style="background:#22c55e;"></i>Caudal empuje efectivo (Sm³/h)</span>
-        <span><i class="legend-dot" style="background:#f59e0b;" id="pLegendDot"></i>Presión P1 (bar)</span>
+        <span><i class="legend-dot" style="background:#f59e0b;" id="p1LegendDot"></i><span id="p1LegendText">P1 empuje (bar g)</span></span>
+        <span><i class="legend-dot" style="background:#a855f7;" id="p2LegendDot"></i><span id="p2LegendText">P2 delante (bar g)</span></span>
+        <span><i class="legend-dot" style="background:#22c55e;"></i><span id="dpLegendText">ΔP = P1−P2 (bar)</span></span>
       </div>
       <div class="chart-box">
         <canvas id="dynChart" width="900" height="250"></canvas>
@@ -405,11 +415,18 @@
         ref: "g",
         pressUnit: localStorage.getItem("avt_press_unit") === "h" ? "h" : "min",
         p1BarInput: 2.0,
+        p2BarInput: 1.5,
         patmBarInput: 1.013,
         valves: [{ id: 1, size: '2"', open: 50 }]
       };
 
       const el = (id) => document.getElementById(id);
+      const escapeHtml = (v) => String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
       const num = (v, fallback = 0) => {
         const s = String(v ?? "").trim().replace(",", ".");
         const n = parseFloat(s);
@@ -450,7 +467,10 @@
         document.documentElement.setAttribute("data-theme", next);
         localStorage.setItem("avt_theme", next);
         el("themeBtn").textContent = next === "dark" ? "☀️ Tema" : "🌙 Tema";
+        calc();
       });
+
+      window.addEventListener("resize", () => calc());
 
       el("refreshBtn").addEventListener("click", async () => {
         try {
@@ -585,6 +605,7 @@
 
       function syncPressureInputs() {
         el("p1").value = toDisplayPressure(state.p1BarInput).toFixed(state.unit === "bar" ? 2 : 3);
+        el("p2Front").value = toDisplayPressure(state.p2BarInput).toFixed(state.unit === "bar" ? 2 : 3);
         el("patm").value = toDisplayPressure(state.patmBarInput).toFixed(3);
       }
 
@@ -610,12 +631,17 @@
       function updateLabels() {
         const uLabel = state.unit === "bar" ? "bar" : "kg/cm²";
         const rLabel = state.ref === "g" ? "g" : "a";
-        el("p1Label").textContent = `Presión línea P1 (${uLabel} ${rLabel})`;
+        el("p1Label").textContent = `Presión empuje P1 (${uLabel} ${rLabel})`;
+        el("p2Label").textContent = `Presión delante P2 (${uLabel} ${rLabel})`;
         el("patmLabel").textContent = `Presión atm. Patm (${uLabel})`;
       }
 
       el("p1").addEventListener("input", () => {
         state.p1BarInput = Math.max(0, fromDisplayPressure(num(el("p1").value, 0)));
+        calc();
+      });
+      el("p2Front").addEventListener("input", () => {
+        state.p2BarInput = Math.max(0, fromDisplayPressure(num(el("p2Front").value, 0)));
         calc();
       });
       el("patm").addEventListener("input", () => {
@@ -660,6 +686,7 @@
         el("remWarn").classList.toggle("show", rawRemKm > lenKm);
 
         const volM3 = areaM2 * lenKm * 1000;
+        const volFrontM3 = Math.max(1, areaM2 * remKm * 1000);
         el("pipeInfo").innerHTML = `
           <span>OD: <strong>${fmt(odMm, 1)} mm</strong></span>
           <span>ID: <strong>${fmt(idMm, 2)} mm</strong> (${fmt(idMm / 25.4, 2)}")</span>
@@ -669,9 +696,14 @@
 
         const patmBar = Math.max(0.5, state.patmBarInput);
         const p1InputBar = Math.max(0, state.p1BarInput);
+        const p2InputBar = Math.max(0, state.p2BarInput);
+
         const p1AbsBar = state.ref === "g" ? p1InputBar + patmBar : Math.max(patmBar, p1InputBar);
-        const p1Pa = p1AbsBar * 1e5;
-        const p2Pa = patmBar * 1e5;
+        const p2AbsBar = state.ref === "g" ? p2InputBar + patmBar : Math.max(patmBar, p2InputBar);
+        const deltaPBar = p1AbsBar - p2AbsBar;
+
+        const pVentUpPa = p2AbsBar * 1e5;
+        const pAtmPa = patmBar * 1e5;
         const T_K = Math.max(200, num(el("tempC").value, 20) + 273.15);
         const Cd = Math.max(0.1, Math.min(1, num(el("cd").value, 0.62)));
         const compCfm = Math.max(1, num(el("compCfm").value, 750));
@@ -680,8 +712,8 @@
         el("kbVal").textContent = fmt(kb, 2);
 
         const critRatio = Math.pow(2 / (GAMMA + 1), GAMMA / (GAMMA - 1));
-        const pr = p2Pa / p1Pa;
-        const isSonic = p1Pa > p2Pa && pr <= critRatio;
+        const pr = pAtmPa / pVentUpPa;
+        const isSonic = pVentUpPa > pAtmPa && pr <= critRatio;
 
         let totalMass = 0;
         let totalSm3h = 0;
@@ -692,12 +724,12 @@
           const aFullM2 = Math.PI * ((dvMm / 1000) / 2) ** 2;
           const aEffM2 = aFullM2 * (v.open / 100);
           let mDot = 0;
-          if (p1Pa > p2Pa && aEffM2 > 0) {
+          if (pVentUpPa > pAtmPa && aEffM2 > 0) {
             if (isSonic) {
-              mDot = Cd * aEffM2 * p1Pa * Math.sqrt((GAMMA / (R_AIR * T_K)) * Math.pow(2 / (GAMMA + 1), (GAMMA + 1) / (GAMMA - 1)));
+              mDot = Cd * aEffM2 * pVentUpPa * Math.sqrt((GAMMA / (R_AIR * T_K)) * Math.pow(2 / (GAMMA + 1), (GAMMA + 1) / (GAMMA - 1)));
             } else {
               const term = Math.max(0, Math.pow(pr, 2 / GAMMA) - Math.pow(pr, (GAMMA + 1) / GAMMA));
-              mDot = Cd * aEffM2 * p1Pa * Math.sqrt((2 * GAMMA / ((GAMMA - 1) * R_AIR * T_K)) * term);
+              mDot = Cd * aEffM2 * pVentUpPa * Math.sqrt((2 * GAMMA / ((GAMMA - 1) * R_AIR * T_K)) * term);
             }
           }
           const qSm3h = (mDot / RHO_STD) * 3600;
@@ -709,15 +741,15 @@
             vm.innerHTML = `
               <span>DN: <strong>${sizeKey} (${fmt(dvMm, 1)} mm)</strong></span>
               <span>Área ef.: <strong>${fmt(aEffM2 * 1e6, 0)} mm²</strong></span>
-              <span>Caudal: <strong>${fmt(qSm3h, 1)} Sm³/h</strong> (${fmt(qScfm, 1)} SCFM)</span>
-              <span class="badge ${isSonic ? "b-warn" : "b-info"}">${p1Pa <= p2Pa ? "SIN ΔP" : (isSonic ? "SÓNICO" : "SUBSÓNICO")}</span>
+              <span>Caudal (P2→Patm): <strong>${fmt(qSm3h, 1)} Sm³/h</strong> (${fmt(qScfm, 1)} SCFM)</span>
+              <span class="badge ${isSonic ? "b-warn" : "b-info"}">${pVentUpPa <= pAtmPa ? "SIN ΔP2" : (isSonic ? "SÓNICO" : "SUBSÓNICO")}</span>
             `;
           }
         });
 
         const totalScfm = totalSm3h / CFM_TO_M3H;
         const balScfm = compCfm - totalScfm;
-        const hasDrive = p1Pa > p2Pa || compM3h > 0;
+        const hasDrive = deltaPBar > 0;
         const qBottleneckSm3h = hasDrive ? Math.min(compM3h, totalSm3h > 0 ? totalSm3h : compM3h) : 0;
         const qLineM3s = (qBottleneckSm3h / 3600) * (patmBar / p1AbsBar) * (T_K / T_STD_K);
         const vTheo = qLineM3s / areaM2;
@@ -726,13 +758,27 @@
         const etaRemSec = vEff > 0 ? (remKm * 1000) / vEff : 0;
 
         const volStdNeed = volM3 * (p1AbsBar / patmBar);
+        const volStdDelta = volM3 * Math.max(0, (p1AbsBar - patmBar) / patmBar);
         const pressMin = compM3h > 0 ? (volStdNeed / compM3h) * 60 : 0;
         const pressHours = pressMin / 60;
+
+        const uLabel = state.unit === "bar" ? "bar" : "kg/cm²";
+        const deltaPDisp = toDisplayPressure(deltaPBar);
+        el("kDeltaP").textContent = `${deltaPDisp >= 0 ? "" : ""}${fmt(deltaPDisp, 2)} ${uLabel}`;
+        if (deltaPBar <= 0) {
+          el("kDeltaPNote").textContent = "Sin empuje · P2 ≥ P1 (detenido / retroceso)";
+        } else if (deltaPBar < 0.2) {
+          el("kDeltaPNote").textContent = "ΔP bajo · Riesgo de atascamiento (stall)";
+        } else {
+          el("kDeltaPNote").textContent = "Empuje activo hacia trampa receptora";
+        }
 
         const vMin = Math.max(0, num(el("vMin").value, 1.0));
         const vMax = Math.max(vMin + 0.1, num(el("vMax").value, 3.0));
         const st = el("velStatus");
-        if (vEff <= 0) {
+        if (deltaPBar <= 0) {
+          st.className = "badge b-danger"; st.textContent = "SIN ΔP EMPUJE";
+        } else if (vEff <= 0) {
           st.className = "badge b-warn"; st.textContent = "SIN FLUJO";
         } else if (vEff < vMin * 0.5) {
           st.className = "badge b-danger"; st.textContent = "BAJA · RIESGO STALL";
@@ -745,9 +791,9 @@
         }
 
         el("kVentSm3h").textContent = `${fmt(totalSm3h, 1)} Sm³/h`;
-        el("kVentScfm").textContent = `${fmt(totalScfm, 1)} SCFM (${isSonic ? "Sónico" : "Subsónico"})`;
+        el("kVentScfm").textContent = `${fmt(totalScfm, 1)} SCFM (${pVentUpPa <= pAtmPa ? "Sin flujo" : (isSonic ? "Sónico" : "Subsónico")})`;
         el("kBalance").textContent = `${balScfm >= 0 ? "+" : ""}${fmt(balScfm, 1)} SCFM`;
-        el("kBalNote").textContent = balScfm >= 0 ? "Compresor sostiene presión" : "Venteo supera al compresor (caída P)";
+        el("kBalNote").textContent = balScfm >= 0 ? "Compresor ≥ venteo (sostiene/sube P2)" : "Venteo > compresor (baja P2 / abre ΔP)";
         el("kVelEff").textContent = `${fmt(vEff, 2)} m/s`;
         el("kVelSub").textContent = `${fmt(vEff * 3.6, 2)} km/h · Teórica ${fmt(vTheo, 2)} m/s`;
         el("kEtaRem").textContent = fmtTime(etaRemSec);
@@ -760,45 +806,52 @@
         } else {
           el("kPressTime").textContent = `${fmt(pressMin, 1)} min`;
         }
-        el("kVolStd").textContent = `${fmt(volStdNeed, 0)} Sm³ en línea (${fmt(pressHours, 2)} h / ${fmt(pressMin, 0)} min)`;
+        el("kVolStd").textContent = `${fmt(volStdNeed, 0)} Sm³ totales (+Δ ${fmt(volStdDelta, 0)} Sm³ desde Patm)`;
 
         const deficitSm3h = Math.max(0, totalSm3h - compM3h);
-        const uLabel = state.unit === "bar" ? "bar" : "kg/cm²";
         let dropRateDispPerH = 0;
-        let dropNote = "Estable · Compresor sostiene P1";
-        let dropSummaryLine = "Caída P1: Estable (sin déficit)";
+        let dropNote = "Estable · Venteo ≤ Compresor";
+        let dropSummaryLine = "Evolución P2: Estable";
 
-        if (deficitSm3h > 0 && volM3 > 0 && p1AbsBar > patmBar) {
-          // Isothermal inventory balance: dP_abs/dt = -(Q_vent - Q_comp) * Patm / V_geom
-          const dpBarPerH = (deficitSm3h * patmBar) / volM3;
-          dropRateDispPerH = toDisplayPressure(dpBarPerH);
-          const p1GaugeBar = Math.max(0, p1AbsBar - patmBar);
-          const tEmptyHours = dpBarPerH > 0 ? p1GaugeBar / dpBarPerH : Infinity;
+        if (deficitSm3h > 0 && volFrontM3 > 0 && p2AbsBar > patmBar) {
+          const dp2BarPerH = (deficitSm3h * patmBar) / volFrontM3;
+          dropRateDispPerH = toDisplayPressure(dp2BarPerH);
+          const p2GaugeBar = Math.max(0, p2AbsBar - patmBar);
+          const tEmptyHours = dp2BarPerH > 0 ? p2GaugeBar / dp2BarPerH : Infinity;
           const tEmptyText = Number.isFinite(tEmptyHours)
             ? (state.pressUnit === "h" ? `${fmt(tEmptyHours, 2)} h` : `${fmt(tEmptyHours * 60, 0)} min`)
             : "—";
-          const pAfter1hBar = Math.max(patmBar, p1AbsBar - dpBarPerH);
-          const pAfter1hDisp = state.ref === "g" ? (pAfter1hBar - patmBar) : pAfter1hBar;
-          dropNote = `A 0 man. en ~${tEmptyText} · P1(1h): ${fmt(toDisplayPressure(pAfter1hDisp), 2)} ${uLabel}`;
-          dropSummaryLine = `Caída P1: -${fmt(dropRateDispPerH, 2)} ${uLabel}/h (0 g en ~${tEmptyText})`;
+          const pAfter1hAbsBar = Math.max(patmBar, p2AbsBar - dp2BarPerH);
+          const pAfter1hRefBar = state.ref === "g" ? Math.max(0, pAfter1hAbsBar - patmBar) : pAfter1hAbsBar;
+          const pAfter1hDisp = toDisplayPressure(pAfter1hRefBar);
+          dropNote = `A 0 man. en ~${tEmptyText} · P2(1h): ${fmt(pAfter1hDisp, 2)} ${uLabel} ${state.ref}`;
+          dropSummaryLine = `Caída P2: -${fmt(dropRateDispPerH, 2)} ${uLabel}/h (0 g en ~${tEmptyText})`;
+        } else if (balScfm > 0 && volFrontM3 > 0) {
+          const riseBarPerH = ((compM3h - totalSm3h) * patmBar) / volFrontM3;
+          dropRateDispPerH = toDisplayPressure(riseBarPerH);
+          dropNote = `Subida potencial de P2 (venteo insuficiente)`;
+          dropSummaryLine = `Subida P2 pot.: +${fmt(dropRateDispPerH, 2)} ${uLabel}/h`;
         }
 
-        el("kDropRate").textContent = deficitSm3h > 0 ? `-${fmt(dropRateDispPerH, 2)} ${uLabel}/h` : `0,00 ${uLabel}/h`;
+        el("kDropRate").textContent = deficitSm3h > 0
+          ? `-${fmt(dropRateDispPerH, 2)} ${uLabel}/h`
+          : (balScfm > 0 ? `+${fmt(dropRateDispPerH, 2)} ${uLabel}/h` : `0,00 ${uLabel}/h`);
         el("kDropEta").textContent = dropNote;
 
-        // Build dynamic series (Euler step simulation with orifice outflow vs compressor)
-        const horizonHours = deficitSm3h > 0
-          ? Math.max(0.5, Math.min(12, (p1AbsBar - patmBar) / Math.max(0.05, (deficitSm3h * patmBar) / Math.max(1, volM3)) * 1.15))
+        const horizonHours = deficitSm3h > 0 && p2AbsBar > patmBar
+          ? Math.max(0.5, Math.min(12, (p2AbsBar - patmBar) / Math.max(0.05, (deficitSm3h * patmBar) / volFrontM3) * 1.15))
           : 2.0;
         const steps = 48;
         const dtHours = horizonHours / steps;
         const series = [];
-        let simPAbsBar = p1AbsBar;
+        let simP1AbsBar = p1AbsBar;
+        let simP2AbsBar = p2AbsBar;
+        let simRemM = remKm * 1000;
 
-        const computeOrificeSm3h = (pAbsBar) => {
-          const pPa = pAbsBar * 1e5;
-          if (pPa <= p2Pa) return 0;
-          const prSim = p2Pa / pPa;
+        const computeOrificeSm3h = (pUpAbsBar) => {
+          const pPa = pUpAbsBar * 1e5;
+          if (pPa <= pAtmPa) return 0;
+          const prSim = pAtmPa / pPa;
           const sonicSim = prSim <= critRatio;
           let sumMass = 0;
           state.valves.forEach((v) => {
@@ -819,23 +872,44 @@
 
         for (let i = 0; i <= steps; i++) {
           const tH = i * dtHours;
-          const ventSimSm3h = computeOrificeSm3h(simPAbsBar);
-          const driveSimSm3h = simPAbsBar > patmBar ? Math.min(compM3h, ventSimSm3h > 0 ? ventSimSm3h : compM3h) : 0;
-          const qLineSimM3s = (driveSimSm3h / 3600) * (patmBar / Math.max(patmBar, simPAbsBar)) * (T_K / T_STD_K);
+          const ventSimSm3h = computeOrificeSm3h(simP2AbsBar);
+          const simDP = simP1AbsBar - simP2AbsBar;
+          const driveSimSm3h = simDP > 0 ? Math.min(compM3h, ventSimSm3h > 0 ? ventSimSm3h : compM3h) : 0;
+          const qLineSimM3s = (driveSimSm3h / 3600) * (patmBar / Math.max(patmBar, simP1AbsBar)) * (T_K / T_STD_K);
           const vSim = (qLineSimM3s / areaM2) * kb;
-          const pDisp = state.ref === "g" ? Math.max(0, simPAbsBar - patmBar) : simPAbsBar;
+
+          const p1Disp = state.ref === "g" ? Math.max(0, simP1AbsBar - patmBar) : simP1AbsBar;
+          const p2Disp = state.ref === "g" ? Math.max(0, simP2AbsBar - patmBar) : simP2AbsBar;
+
           series.push({
             tH,
             v: vSim,
-            qDrive: driveSimSm3h,
-            p: toDisplayPressure(pDisp)
+            p1: toDisplayPressure(p1Disp),
+            p2: toDisplayPressure(p2Disp),
+            dp: toDisplayPressure(Math.max(0, simDP))
           });
-          const netSm3h = compM3h - ventSimSm3h;
-          simPAbsBar = Math.max(patmBar, simPAbsBar + (netSm3h * patmBar / Math.max(1, volM3)) * dtHours);
+
+          const volBack = Math.max(10, areaM2 * Math.max(50, lenKm * 1000 - simRemM));
+          const volFront = Math.max(10, areaM2 * Math.max(50, simRemM));
+
+          // Front volume loses vented air, gains compression from pig advance
+          const pigDispM = vSim * dtHours * 3600;
+          const qCompSm3h = (areaM2 * vSim * 3600) * (simP2AbsBar / patmBar) * (T_STD_K / T_K);
+          const netFrontSm3h = qCompSm3h - ventSimSm3h;
+          simP2AbsBar = Math.max(patmBar, simP2AbsBar + (netFrontSm3h * patmBar / volFront) * dtHours);
+
+          // Rear volume gains compressor inflow, loses swept volume expansion
+          const qBackOutSm3h = (areaM2 * vSim * 3600) * (simP1AbsBar / patmBar) * (T_STD_K / T_K);
+          const netBackSm3h = compM3h - qBackOutSm3h;
+          simP1AbsBar = Math.max(patmBar, simP1AbsBar + (netBackSm3h * patmBar / volBack) * dtHours);
+
+          simRemM = Math.max(0, simRemM - pigDispM);
         }
 
         el("chartHorizonBadge").textContent = `Horizonte: ${fmt(horizonHours, 1)} h`;
-        el("pLegendDot").nextSibling.textContent = `Presión P1 (${uLabel} ${state.ref})`;
+        el("p1LegendText").textContent = `P1 empuje (${uLabel} ${state.ref})`;
+        el("p2LegendText").textContent = `P2 delante (${uLabel} ${state.ref})`;
+        el("dpLegendText").textContent = `ΔP = P1−P2 (${uLabel})`;
         drawDynamicChart(series, uLabel, state.ref);
 
         function drawDynamicChart(pts, unitLbl, refLbl) {
@@ -848,7 +922,7 @@
           canvas.width = Math.round(w * dpr);
           canvas.height = Math.round(h * dpr);
           const ctx = canvas.getContext("2d");
-          ctx.scale(dpr, dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
           const isLight = document.documentElement.getAttribute("data-theme") === "light";
           const bgCol = isLight ? "#f8fafc" : "#0e1729";
@@ -863,10 +937,8 @@
           const ph = Math.max(50, h - padT - padB);
 
           const maxV = Math.max(0.5, ...pts.map((p) => p.v)) * 1.15;
-          const maxQ = Math.max(10, ...pts.map((p) => p.qDrive)) * 1.15;
-          const maxP = Math.max(0.5, ...pts.map((p) => p.p)) * 1.15;
+          const maxP = Math.max(0.5, ...pts.map((p) => Math.max(p.p1, p.p2, p.dp))) * 1.15;
 
-          // Grid lines
           ctx.strokeStyle = gridCol;
           ctx.lineWidth = 1;
           for (let g = 0; g <= 4; g++) {
@@ -890,17 +962,17 @@
             ctx.stroke();
           };
 
-          plotLine((p) => p.qDrive, maxQ, "#22c55e");
-          plotLine((p) => p.p, maxP, "#f59e0b");
+          plotLine((p) => p.p1, maxP, "#f59e0b");
+          plotLine((p) => p.p2, maxP, "#a855f7");
+          plotLine((p) => p.dp, maxP, "#22c55e");
           plotLine((p) => p.v, maxV, "#38bdf8");
 
-          // Axes labels
           ctx.fillStyle = txtCol;
           ctx.font = "11px sans-serif";
           ctx.textAlign = "left";
           ctx.fillText(`v máx ${fmt(maxV, 1)} m/s`, padL, padT - 4);
           ctx.textAlign = "right";
-          ctx.fillText(`P1 máx ${fmt(maxP, 1)} ${unitLbl} ${refLbl}`, padL + pw, padT - 4);
+          ctx.fillText(`P máx ${fmt(maxP, 1)} ${unitLbl} ${refLbl}`, padL + pw, padT - 4);
 
           ctx.textAlign = "left";
           ctx.fillText("0 h", padL, h - 10);
@@ -913,15 +985,15 @@
         const vText = state.valves.map((v, i) => `V${i + 1}: ${v.size} @ ${v.open}%`).join(" | ");
         const pressText = state.pressUnit === "h" ? `${fmt(pressHours, 2)} h` : `${fmt(pressMin, 1)} min`;
         lastSummary = [
-          `*AIR VENT TRACK v1.0.9*`,
+          `*AIR VENT TRACK v1.1.0*`,
           `Ducto: ${nps} (OD ${fmt(odMm, 1)} mm | t ${fmt(wtMm, 2)} mm | ID ${fmt(idMm, 2)} mm) x ${fmt(lenKm, 2)} km`,
-          `Presión: P1=${el("p1").value} ${state.unit} ${state.ref} | Patm=${el("patm").value} ${state.unit} | T=${el("tempC").value}°C`,
+          `Presiones: P1=${el("p1").value} | P2=${el("p2Front").value} | ΔP=${fmt(deltaPDisp, 2)} ${uLabel} (Patm=${el("patm").value} ${uLabel}, ${state.ref}) | T=${el("tempC").value}°C`,
           `Compresor: ${compCfm} CFM | Válvulas: ${vText}`,
-          `Venteo total: ${fmt(totalSm3h, 1)} Sm³/h (${fmt(totalScfm, 1)} SCFM)`,
+          `Venteo total (P2→Patm): ${fmt(totalSm3h, 1)} Sm³/h (${fmt(totalScfm, 1)} SCFM)`,
           `Balance: ${balScfm >= 0 ? "+" : ""}${fmt(balScfm, 1)} SCFM`,
           `${dropSummaryLine}`,
           `Velocidad ef. (k=${fmt(kb, 2)}): ${fmt(vEff, 2)} m/s (${fmt(vEff * 3.6, 2)} km/h) | Obj: ${fmt(vMin, 1)}-${fmt(vMax, 1)} m/s`,
-          `Llenado estimado: ${pressText} (${fmt(volStdNeed, 0)} Sm³)`,
+          `Llenado estimado: ${pressText} (${fmt(volStdNeed, 0)} Sm³ totales / +Δ ${fmt(volStdDelta, 0)} Sm³)`,
           `ETA restante (${fmt(remKm, 2)} km): ${fmtTime(etaRemSec)} | Total: ${fmtTime(etaTotSec)}`,
           `_Estimación teórica: validar con manometría en cabecera y trampa._`
         ].join("\n");
@@ -946,10 +1018,11 @@
         const arr = JSON.parse(localStorage.getItem(SC_KEY) || "[]");
         list.innerHTML = "";
         arr.forEach((s, idx) => {
+          const p2Txt = Number.isFinite(s.p2BarInput) ? ` / P2 ${fmt(s.p2BarInput, 2)}` : "";
           const div = document.createElement("div");
           div.className = "scenario-item";
           div.innerHTML = `
-            <div><strong>${s.name}</strong> · ${s.nps} (${s.lengthKm} km) · ${fmt(s.p1BarInput ?? 2, 2)} bar ${s.ref}</div>
+            <div><strong>${escapeHtml(s.name)}</strong> · ${escapeHtml(s.nps)} (${escapeHtml(s.lengthKm)} km) · P1 ${fmt(s.p1BarInput ?? 2, 2)}${p2Txt} bar ${escapeHtml(s.ref)}</div>
             <div style="display:flex;gap:6px;">
               <button type="button" data-sc="load" data-idx="${idx}">Cargar</button>
               <button type="button" class="btn-danger" data-sc="del" data-idx="${idx}">✕</button>
@@ -960,13 +1033,13 @@
       }
 
       el("saveBtn").addEventListener("click", () => {
-        const name = prompt("Nombre del escenario:", `${el("nps").value} · ${fmt(state.p1BarInput, 2)} bar`);
+        const name = prompt("Nombre del escenario:", `${el("nps").value} · P1 ${fmt(state.p1BarInput, 2)} / P2 ${fmt(state.p2BarInput, 2)} bar`);
         if (!name) return;
         const arr = JSON.parse(localStorage.getItem(SC_KEY) || "[]");
         arr.unshift({
           name,
           nps: el("nps").value, wt: el("wt").value, lengthKm: el("lengthKm").value,
-          p1BarInput: state.p1BarInput, patmBarInput: state.patmBarInput,
+          p1BarInput: state.p1BarInput, p2BarInput: state.p2BarInput, patmBarInput: state.patmBarInput,
           tempC: el("tempC").value, cd: el("cd").value, compCfm: el("compCfm").value,
           remKm: el("remKm").value, kbypass: el("kbypass").value,
           vMin: el("vMin").value, vMax: el("vMax").value,
@@ -1006,6 +1079,7 @@
           const s = arr[idx];
           el("nps").value = s.nps; el("wt").value = s.wt; el("lengthKm").value = s.lengthKm;
           state.p1BarInput = Number.isFinite(s.p1BarInput) ? s.p1BarInput : num(s.p1, 2);
+          state.p2BarInput = Number.isFinite(s.p2BarInput) ? s.p2BarInput : 0;
           state.patmBarInput = Number.isFinite(s.patmBarInput) ? s.patmBarInput : num(s.patm, 1.013);
           el("tempC").value = s.tempC; el("cd").value = s.cd; el("compCfm").value = s.compCfm;
           el("remKm").value = s.remKm; el("kbypass").value = s.kbypass; el("kbypassRange").value = s.kbypass;

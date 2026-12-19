@@ -1,4 +1,4 @@
-const CACHE_NAME = 'air-vent-track-v1.0.9';
+const CACHE_NAME = 'air-vent-track-v1.1.0';
 const ASSETS = [
   './',
   './index.html',
